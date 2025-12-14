@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flexibility Cloud Services - E-Learning Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        /* Navigation */
+        nav {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        nav .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 30px;
+            transition: opacity 0.3s;
+        }
+
+        .nav-links a:hover {
+            opacity: 0.8;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 100px 20px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .hero p {
+            font-size: 1.3em;
+            margin-bottom: 30px;
+            opacity: 0.95;
+        }
+
+        .hero .cta-btn {
+            display: inline-block;
+            padding: 15px 40px;
+            background: white;
+            color: #667eea;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.1em;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .hero .cta-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        /* About Section */
+        .about {
+            padding: 80px 20px;
+            background: #f8f9fa;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5em;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 50px;
+            font-size: 1.2em;
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .about-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .about-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .about-card .icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .about-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        /* Company Info */
+        .company-info {
+            padding: 80px 20px;
+            background: white;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .info-item {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .info-item strong {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        /* Courses Section */
+        .courses {
+            padding: 80px 20px;
+            background: #f8f9fa;
+        }
+
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .course-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .course-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .course-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .course-header h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .course-body {
+            padding: 30px;
+        }
+
+        .course-features {
+            list-style: none;
+            margin: 20px 0;
+        }
+
+        .course-features li {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+        }
+
+        .course-features li:last-child {
+            border-bottom: none;
+        }
+
+        .course-features li span {
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+
+        .course-price {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .course-price h4 {
+            color: #667eea;
+            font-size: 2em;
+        }
+
+        .enroll-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            text-align: center;
+            border-radius: 10px;
+            font-weight: bold;
+            transition: transform 0.3s;
+        }
+
+        .enroll-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        /* YouTube Section */
+        .youtube {
+            padding: 80px 20px;
+            background: white;
+        }
+
+        .video-container {
+            max-width: 800px;
+            margin: 40px auto;
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Footer */
+        footer {
+            background: #2c3e50;
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2em;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .courses-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- Navigation -->
+<nav>
+    <div class="container">
+        <div class="logo">🎓 Flexibility Cloud</div>
+        <div class="nav-links">
+            <a href="#about">About</a>
+            <a href="#courses">Courses</a>
+            <a href="#company">Company</a>
+            <a href="/register">Enroll Now</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero">
+    <h1>Transform Your Career with Technology</h1>
+    <p>India's Leading E-Learning Platform for IT Professionals</p>
+    <a href="/register" class="cta-btn">Start Learning Today →</a>
+</section>
+
+<!-- About Section -->
+<section class="about" id="about">
+    <div class="container">
+        <h2 class="section-title">Why Choose Us?</h2>
+        <p class="section-subtitle">Excellence in Online IT Education</p>
+
+        <div class="about-grid">
+            <div class="about-card">
+                <div class="icon">👨‍🏫</div>
+                <h3>Expert Instructors</h3>
+                <p>Learn from industry professionals with 10+ years of experience in software development and teaching.</p>
+            </div>
+
+            <div class="about-card">
+                <div class="icon">💻</div>
+                <h3>Live Interactive Classes</h3>
+                <p>Attend live sessions via Google Meet with real-time doubt clearing and hands-on coding practice.</p>
+            </div>
+
+            <div class="about-card">
+                <div class="icon">🎯</div>
+                <h3>Job-Ready Skills</h3>
+                <p>Master the most in-demand technologies and build real-world projects for your portfolio.</p>
+            </div>
+
+            <div class="about-card">
+                <div class="icon">📚</div>
+                <h3>Comprehensive Curriculum</h3>
+                <p>From basics to advanced concepts, covering frontend, backend, databases, and deployment.</p>
+            </div>
+
+            <div class="about-card">
+                <div class="icon">🏆</div>
+                <h3>Certification</h3>
+                <p>Receive industry-recognized certificates upon successful completion of the course.</p>
+            </div>
+
+            <div class="about-card">
+                <div class="icon">🤝</div>
+                <h3>Lifetime Support</h3>
+                <p>Get lifetime access to course materials and ongoing support from our community.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Courses Section -->
+<section class="courses" id="courses">
+    <div class="container">
+        <h2 class="section-title">Our Courses</h2>
+        <p class="section-subtitle">Industry-Aligned Programs</p>
+
+        <div class="courses-grid">
+            <div class="course-card">
+                <div class="course-header">
+                    <h3>Java Full Stack Development</h3>
+                    <p>Master Frontend & Backend Development</p>
+                </div>
+                <div class="course-body">
+                    <ul class="course-features">
+                        <li><span>✓</span> Core Java & Advanced Java</li>
+                        <li><span>✓</span> Spring Boot & Microservices</li>
+                        <li><span>✓</span> React.js & Angular</li>
+                        <li><span>✓</span> MySQL & MongoDB</li>
+                        <li><span>✓</span> REST APIs & Git</li>
+                        <li><span>✓</span> AWS Deployment</li>
+                        <li><span>✓</span> Live Projects</li>
+                    </ul>
+                    <div class="course-price">
+                        <h4>₹29,999</h4>
+                        <p>6 Months Program</p>
+                    </div>
+                    <a href="/register" class="enroll-btn">Enroll Now</a>
+                </div>
+            </div>
+
+            <div class="course-card">
+                <div class="course-header">
+                    <h3>Python Full Stack</h3>
+                    <p>Build Modern Web Applications</p>
+                </div>
+                <div class="course-body">
+                    <ul class="course-features">
+                        <li><span>✓</span> Python Fundamentals</li>
+                        <li><span>✓</span> Django & Flask</li>
+                        <li><span>✓</span> React.js Frontend</li>
+                        <li><span>✓</span> PostgreSQL & MongoDB</li>
+                        <li><span>✓</span> REST APIs & GraphQL</li>
+                        <li><span>✓</span> Docker & Kubernetes</li>
+                        <li><span>✓</span> Real-world Projects</li>
+                    </ul>
+                    <div class="course-price">
+                        <h4>₹27,999</h4>
+                        <p>5 Months Program</p>
+                    </div>
+                    <a href="/register" class="enroll-btn">Coming Soon</a>
+                </div>
+            </div>
+
+            <div class="course-card">
+                <div class="course-header">
+                    <h3>MERN Stack Development</h3>
+                    <p>MongoDB, Express, React, Node.js</p>
+                </div>
+                <div class="course-body">
+                    <ul class="course-features">
+                        <li><span>✓</span> JavaScript ES6+</li>
+                        <li><span>✓</span> React.js & Redux</li>
+                        <li><span>✓</span> Node.js & Express</li>
+                        <li><span>✓</span> MongoDB & Mongoose</li>
+                        <li><span>✓</span> Authentication & Security</li>
+                        <li><span>✓</span> Deployment & DevOps</li>
+                        <li><span>✓</span> Portfolio Projects</li>
+                    </ul>
+                    <div class="course-price">
+                        <h4>₹24,999</h4>
+                        <p>4 Months Program</p>
+                    </div>
+                    <a href="/register" class="enroll-btn">Coming Soon</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- YouTube Section -->
+<section class="youtube">
+    <div class="container">
+        <h2 class="section-title">Learn from Our Free Content</h2>
+        <p class="section-subtitle">Subscribe to our YouTube channel for tutorials, tips, and tech talks</p>
+
+        <div class="video-container">
+            <!-- Replace with your actual YouTube video -->
+            <iframe
+                    src="https://www.youtube.com/embed/dQw4w9WgXcQ"
+                    frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen>
+            </iframe>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="https://www.youtube.com/@your-channel" target="_blank"
+               style="display: inline-block; padding: 15px 40px; background: #FF0000; color: white;
+                          text-decoration: none; border-radius: 50px; font-weight: bold;">
+                📺 Subscribe on YouTube
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Company Info Section -->
+<section class="company-info" id="company">
+    <div class="container">
+        <h2 class="section-title">About Our Company</h2>
+        <p class="section-subtitle">Registered & Certified E-Learning Platform</p>
+
+        <div class="info-box">
+            <h3 style="text-align: center; margin-bottom: 30px; font-size: 1.8em;">
+                FLEXIBILITY CLOUD SERVICES PRIVATE LIMITED
+            </h3>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <strong>📋 CIN Number</strong>
+                    <p>U63999TS2025PTC192598</p>
+                </div>
+
+                <div class="info-item">
+                    <strong>📅 Incorporation Date</strong>
+                    <p>3rd January, 2025</p>
+                </div>
+
+                <div class="info-item">
+                    <strong>🏢 Company Type</strong>
+                    <p>Private Limited Company</p>
+                </div>
+
+                <div class="info-item">
+                    <strong>🔢 Registration Number</strong>
+                    <p>192598</p>
+                </div>
+
+                <div class="info-item">
+                    <strong>🏛️ Registrar</strong>
+                    <p>RoC-Hyderabad</p>
+                </div>
+
+                <div class="info-item">
+                    <strong>💰 Authorized Capital</strong>
+                    <p>₹4,50,000</p>
+                </div>
+
+                <div class="info-item">
+                    <strong>💵 Paid-up Capital</strong>
+                    <p>₹1,00,000</p>
+                </div>
+
+                <div class="info-item">
+                    <strong>📍 State</strong>
+                    <p>Telangana, India</p>
+                </div>
+            </div>
+
+            <div style="margin-top: 30px; padding: 20px; background: rgba(255,255,255,0.1); border-radius: 10px;">
+                <strong style="display: block; margin-bottom: 10px;">📍 Registered Office Address:</strong>
+                <p>Villa No 52 Tripura Landmark 2, Bowrampet, Dindigul, K.V. Rangareddy, Rangareddy, Telangana, India - 500043</p>
+            </div>
+
+            <div style="margin-top: 20px; padding: 20px; background: rgba(255,255,255,0.1); border-radius: 10px;">
+                <strong style="display: block; margin-bottom: 10px;">👥 Directors:</strong>
+                <p>• POTHULA SHARATH KUMAR<br>• SANIPINI TULASI VENKAT RAO</p>
+            </div>
+
+            <div style="margin-top: 20px; padding: 20px; background: rgba(255,255,255,0.1); border-radius: 10px;">
+                <strong style="display: block; margin-bottom: 10px;">🎯 Business Activity:</strong>
+                <p>Other information service activities - Providing comprehensive IT education and e-learning solutions</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer>
+    <div class="container">
+        <h3 style="margin-bottom: 20px;">Ready to Start Your Learning Journey?</h3>
+        <a href="/register" style="display: inline-block; padding: 15px 40px; background: #667eea;
+               color: white; text-decoration: none; border-radius: 50px; font-weight: bold; margin-bottom: 30px;">
+            Enroll Now
+        </a>
+
+        <p style="margin-top: 30px; padding-top: 30px; border-top: 1px solid #444;">
+            &copy; 2025 Flexibility Cloud Services Private Limited. All Rights Reserved.<br>
+            CIN: U63999TS2025PTC192598 | Registered with MCA
+        </p>
+
+        <p style="margin-top: 20px; font-size: 0.9em; color: #aaa;">
+            📧 Email: info@flexibilitycloud.com | 📱 Phone: +91-XXXXXXXXXX<br>
+            Follow us on: <a href="#">LinkedIn</a> | <a href="#">YouTube</a> | <a href="#">Twitter</a>
+        </p>
+    </div>
+</footer>
+</body>
+</html>

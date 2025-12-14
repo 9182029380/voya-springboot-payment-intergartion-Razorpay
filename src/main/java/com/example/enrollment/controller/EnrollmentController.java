@@ -35,20 +35,29 @@ public class EnrollmentController {
     private String courseDuration;
 
     @GetMapping("/")
-    public String home(Model model) {
+    public String home() {
+        return "home";
+    }
+
+    @GetMapping("/register")
+    public String showRegistrationPage(Model model) {
         model.addAttribute("student", new Student());
         model.addAttribute("courseName", courseName);
         model.addAttribute("courseAmount", courseAmount);
         model.addAttribute("courseDuration", courseDuration);
-        return "index";
+        return "register";
     }
 
     @PostMapping("/register")
     public String registerStudent(@Valid @ModelAttribute("student") Student student,
                                   BindingResult result,
+                                  Model model,
                                   RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
-            return "index";
+            model.addAttribute("courseName", courseName);
+            model.addAttribute("courseAmount", courseAmount);
+            model.addAttribute("courseDuration", courseDuration);
+            return "register";
         }
 
         try {
@@ -57,9 +66,46 @@ public class EnrollmentController {
             redirectAttributes.addFlashAttribute("message", "OTP sent to your email!");
             return "redirect:/verify-otp";
         } catch (RuntimeException e) {
-            redirectAttributes.addFlashAttribute("error", e.getMessage());
-            return "redirect:/";
+            // If email exists, check if payment is pending
+            if (e.getMessage().contains("already registered")) {
+                Student existingStudent = studentService.findByEmail(student.getEmail()).orElse(null);
+                if (existingStudent != null && existingStudent.getPaymentStatus() == Student.PaymentStatus.PENDING) {
+                    if (existingStudent.isEmailVerified()) {
+                        redirectAttributes.addFlashAttribute("email", existingStudent.getEmail());
+                        redirectAttributes.addFlashAttribute("message", "Welcome back! Continue with your payment.");
+                        return "redirect:/continue-payment";
+                    } else {
+                        redirectAttributes.addFlashAttribute("email", existingStudent.getEmail());
+                        redirectAttributes.addFlashAttribute("message", "Please verify your email to continue.");
+                        return "redirect:/verify-otp";
+                    }
+                }
+            }
+            model.addAttribute("error", e.getMessage());
+            model.addAttribute("courseName", courseName);
+            model.addAttribute("courseAmount", courseAmount);
+            model.addAttribute("courseDuration", courseDuration);
+            return "register";
         }
+    }
+
+    @GetMapping("/continue-payment")
+    public String showContinuePaymentPage(Model model) {
+        return "continue-payment";
+    }
+
+    @PostMapping("/continue-payment/proceed")
+    public String proceedToContinuePayment(@RequestParam String email, RedirectAttributes redirectAttributes) {
+        Student student = studentService.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Student not found"));
+
+        if (!student.isEmailVerified()) {
+            redirectAttributes.addFlashAttribute("error", "Please verify your email first");
+            redirectAttributes.addFlashAttribute("email", email);
+            return "redirect:/verify-otp";
+        }
+
+        return "redirect:/payment?email=" + email;
     }
 
     @GetMapping("/verify-otp")
