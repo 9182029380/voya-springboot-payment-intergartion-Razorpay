@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Email - OTP</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .otp-container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .email-display {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .otp-inputs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .otp-input {
+            width: 50px;
+            height: 60px;
+            font-size: 24px;
+            text-align: center;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .otp-input:focus {
+            outline: none;
+            border-color: #667eea;
+            transform: scale(1.05);
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-bottom: 15px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .resend-link {
+            color: #667eea;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .resend-link:hover {
+            color: #764ba2;
+        }
+
+        .timer {
+            color: #666;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+<div class="otp-container">
+    <div class="icon">📧</div>
+    <h1>Verify Your Email</h1>
+    <p class="subtitle">We've sent a 6-digit OTP to your email</p>
+
+    <div class="email-display" id="emailDisplay" th:text="${email}"></div>
+
+    <div class="alert alert-success" id="successAlert"></div>
+    <div class="alert alert-error" id="errorAlert"></div>
+
+    <div class="otp-inputs">
+        <input type="text" class="otp-input" maxlength="1" id="otp1">
+        <input type="text" class="otp-input" maxlength="1" id="otp2">
+        <input type="text" class="otp-input" maxlength="1" id="otp3">
+        <input type="text" class="otp-input" maxlength="1" id="otp4">
+        <input type="text" class="otp-input" maxlength="1" id="otp5">
+        <input type="text" class="otp-input" maxlength="1" id="otp6">
+    </div>
+
+    <button class="btn" id="verifyBtn" onclick="verifyOTP()">Verify OTP</button>
+
+    <p>
+        Didn't receive OTP?
+        <span class="resend-link" id="resendLink" onclick="resendOTP()">Resend OTP</span>
+    </p>
+    <div class="timer" id="timer"></div>
+</div>
+
+<script th:inline="javascript">
+    const email = /*[[${email}]]*/ '';
+    let timerSeconds = 60;
+    let timerInterval;
+
+    // Auto-focus and move to next input
+    const inputs = document.querySelectorAll('.otp-input');
+    inputs.forEach((input, index) => {
+        input.addEventListener('input', (e) => {
+            if (e.target.value.length === 1 && index < inputs.length - 1) {
+                inputs[index + 1].focus();
+            }
+        });
+
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace' && !e.target.value && index > 0) {
+                inputs[index - 1].focus();
+            }
+        });
+    });
+
+    // Focus first input
+    inputs[0].focus();
+
+    // Start timer
+    startTimer();
+
+    function startTimer() {
+        timerSeconds = 60;
+        document.getElementById('resendLink').style.pointerEvents = 'none';
+        document.getElementById('resendLink').style.opacity = '0.5';
+
+        timerInterval = setInterval(() => {
+            timerSeconds--;
+            document.getElementById('timer').textContent = `Resend available in ${timerSeconds}s`;
+
+            if (timerSeconds <= 0) {
+                clearInterval(timerInterval);
+                document.getElementById('timer').textContent = '';
+                document.getElementById('resendLink').style.pointerEvents = 'auto';
+                document.getElementById('resendLink').style.opacity = '1';
+            }
+        }, 1000);
+    }
+
+    async function verifyOTP() {
+        const otp = Array.from(inputs).map(input => input.value).join('');
+
+        if (otp.length !== 6) {
+            showAlert('error', 'Please enter complete OTP');
+            return;
+        }
+
+        const btn = document.getElementById('verifyBtn');
+        btn.disabled = true;
+        btn.textContent = 'Verifying...';
+
+        try {
+            const response = await fetch('/verify-otp', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `email=${encodeURIComponent(email)}&otp=${otp}`
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                showAlert('success', data.message);
+                setTimeout(() => {
+                    window.location.href = `/payment?email=${encodeURIComponent(email)}`;
+                }, 1500);
+            } else {
+                showAlert('error', data.message);
+                btn.disabled = false;
+                btn.textContent = 'Verify OTP';
+            }
+        } catch (error) {
+            showAlert('error', 'Error verifying OTP');
+            btn.disabled = false;
+            btn.textContent = 'Verify OTP';
+        }
+    }
+
+    async function resendOTP() {
+        if (timerSeconds > 0) return;
+
+        try {
+            const response = await fetch('/resend-otp', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `email=${encodeURIComponent(email)}`
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                showAlert('success', data.message);
+                startTimer();
+            } else {
+                showAlert('error', data.message);
+            }
+        } catch (error) {
+            showAlert('error', 'Error resending OTP');
+        }
+    }
+
+    function showAlert(type, message) {
+        const successAlert = document.getElementById('successAlert');
+        const errorAlert = document.getElementById('errorAlert');
+
+        successAlert.classList.remove('show');
+        errorAlert.classList.remove('show');
+
+        if (type === 'success') {
+            successAlert.textContent = message;
+            successAlert.classList.add('show');
+        } else {
+            errorAlert.textContent = message;
+            errorAlert.classList.add('show');
+        }
+    }
+</script>
+</body>
+</html>

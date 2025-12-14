@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Payment</title>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .payment-container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .icon {
+            text-align: center;
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .student-details {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .detail-value {
+            color: #333;
+            font-weight: bold;
+        }
+
+        .amount-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .amount-box p {
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .amount-box h2 {
+            font-size: 2.5em;
+        }
+
+        .features {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .features h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+        }
+
+        .feature-item span {
+            margin-right: 10px;
+            font-size: 20px;
+        }
+
+        .btn-pay {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-pay:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        .secure-badge {
+            text-align: center;
+            color: #666;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .secure-badge span {
+            color: #28a745;
+        }
+    </style>
+</head>
+<body>
+<div class="payment-container">
+    <div class="icon">💳</div>
+    <h1>Complete Your Payment</h1>
+
+    <div class="student-details">
+        <h3 style="color: #667eea; margin-bottom: 15px;">Student Details</h3>
+        <div class="detail-row">
+            <span class="detail-label">Name:</span>
+            <span class="detail-value" th:text="${student.fullName}"></span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Email:</span>
+            <span class="detail-value" th:text="${student.email}"></span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Phone:</span>
+            <span class="detail-value" th:text="${student.phone}"></span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Course:</span>
+            <span class="detail-value" th:text="${courseName}"></span>
+        </div>
+    </div>
+
+    <div class="amount-box">
+        <p>Total Amount</p>
+        <h2>₹<span th:text="${amount}"></span></h2>
+    </div>
+
+    <div class="features">
+        <h3>What You Get</h3>
+        <div class="feature-item">
+            <span>✅</span>
+            <span>Complete Java Full Stack Development Course</span>
+        </div>
+        <div class="feature-item">
+            <span>✅</span>
+            <span>Live Classes via Google Meet</span>
+        </div>
+        <div class="feature-item">
+            <span>✅</span>
+            <span>Course Materials & Resources</span>
+        </div>
+        <div class="feature-item">
+            <span>✅</span>
+            <span>Certificate on Completion</span>
+        </div>
+        <div class="feature-item">
+            <span>✅</span>
+            <span>Lifetime Access to Recordings</span>
+        </div>
+    </div>
+
+    <button class="btn-pay" onclick="initiatePayment()">
+        🔒 Proceed to Secure Payment
+    </button>
+
+    <div class="secure-badge">
+        <span>🔒</span> Your payment is secure and encrypted
+    </div>
+</div>
+
+<script th:inline="javascript">
+    const orderId = /*[[${orderId}]]*/ '';
+    const amount = /*[[${amount}]]*/ 0;
+    const keyId = /*[[${keyId}]]*/ '';
+    const studentName = /*[[${student.fullName}]]*/ '';
+    const studentEmail = /*[[${student.email}]]*/ '';
+    const studentPhone = /*[[${student.phone}]]*/ '';
+    const courseName = /*[[${courseName}]]*/ '';
+
+    function initiatePayment() {
+        const options = {
+            key: keyId,
+            amount: amount * 100,
+            currency: 'INR',
+            name: 'Student Enrollment',
+            description: courseName,
+            order_id: orderId,
+            prefill: {
+                name: studentName,
+                email: studentEmail,
+                contact: studentPhone
+            },
+            theme: {
+                color: '#667eea'
+            },
+            handler: function(response) {
+                verifyPayment(response);
+            },
+            modal: {
+                ondismiss: function() {
+                    alert('Payment cancelled. Please try again.');
+                }
+            }
+        };
+
+        const rzp = new Razorpay(options);
+        rzp.open();
+    }
+
+    async function verifyPayment(response) {
+        try {
+            const result = await fetch('/payment/verify', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    razorpay_order_id: response.razorpay_order_id,
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    razorpay_signature: response.razorpay_signature
+                })
+            });
+
+            const data = await result.json();
+
+            if (data.success) {
+                window.location.href = '/success';
+            } else {
+                alert('Payment verification failed. Please contact support.');
+            }
+        } catch (error) {
+            alert('Error processing payment. Please contact support.');
+        }
+    }
+</script>
+</body>
+</html>
